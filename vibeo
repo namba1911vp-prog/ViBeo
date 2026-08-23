@@ -1,0 +1,121 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local RF = game:GetService("ReplicatedStorage")
+    .Packages._Index["sleitnick_knit@1.6.0"].knit.Services.PlayerPlotService.RF
+
+local GrowAll = RF.GrowAllFruits
+local CollectAll = RF.CollectAllFruits
+
+-- GUI chính
+local gui = Instance.new("ScreenGui")
+gui.Name = "FruitControls"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- Nút bật/tắt menu
+local toggle = Instance.new("TextButton")
+toggle.Size = UDim2.new(0, 80, 0, 35)
+toggle.Position = UDim2.new(1, -90, 0, 10)
+toggle.Text = "🍎 MENU"
+toggle.TextSize = 14
+toggle.Parent = gui
+
+-- Menu
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 220, 0, 170)
+frame.Position = UDim2.new(1, -230, 0.5, -85)
+frame.Parent = gui
+
+-- Tiêu đề
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -70, 0, 35)
+title.Text = "🍎 Fruit Control"
+title.TextSize = 18
+title.Parent = frame
+
+-- Nút thu gọn
+local minimize = Instance.new("TextButton")
+minimize.Size = UDim2.new(0, 35, 0, 35)
+minimize.Position = UDim2.new(1, -70, 0, 0)
+minimize.Text = "—"
+minimize.TextSize = 20
+minimize.Parent = frame
+
+-- Nút X
+local close = Instance.new("TextButton")
+close.Size = UDim2.new(0, 35, 0, 35)
+close.Position = UDim2.new(1, -35, 0, 0)
+close.Text = "X"
+close.TextSize = 18
+close.Parent = frame
+
+-- Nội dung
+local content = Instance.new("Frame")
+content.Size = UDim2.new(1, 0, 1, -40)
+content.Position = UDim2.new(0, 0, 0, 40)
+content.BackgroundTransparency = 1
+content.Parent = frame
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 10)
+layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+layout.VerticalAlignment = Enum.VerticalAlignment.Center
+layout.Parent = content
+
+-- Tạo nút
+local function createButton(text, callback)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(0, 190, 0, 45)
+    button.Text = text
+    button.TextSize = 18
+    button.Parent = content
+
+    button.MouseButton1Click:Connect(function()
+        pcall(callback)
+    end)
+end
+
+createButton("🌱 Mọc hết", function()
+    GrowAll:InvokeServer()
+end)
+
+createButton("🍎 Hái hết", function()
+    CollectAll:InvokeServer()
+end)
+
+-- Trạng thái
+local minimized = false
+local menuEnabled = true
+
+-- Bật / tắt menu
+toggle.MouseButton1Click:Connect(function()
+    menuEnabled = not menuEnabled
+    frame.Visible = menuEnabled
+
+    if menuEnabled then
+        toggle.Text = "🍎 MENU"
+    else
+        toggle.Text = "🍎 OFF"
+    end
+end)
+
+-- Thu gọn
+minimize.MouseButton1Click:Connect(function()
+    minimized = not minimized
+
+    content.Visible = not minimized
+
+    if minimized then
+        frame.Size = UDim2.new(0, 220, 0, 35)
+        minimize.Text = "+"
+    else
+        frame.Size = UDim2.new(0, 220, 0, 170)
+        minimize.Text = "—"
+    end
+end)
+
+-- Xóa
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
